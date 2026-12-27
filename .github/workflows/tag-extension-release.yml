@@ -9,9 +9,6 @@ on:
         default: false
         type: boolean
 
-permissions:
-  contents: write
-
 concurrency:
   group: tag-extension-release
   cancel-in-progress: false
@@ -19,6 +16,10 @@ concurrency:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.extension.outputs.tag }}
     steps:
       - name: Require publish confirmation
         run: |
@@ -63,3 +64,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "${tag}" -m "Release QueUp extension ${version}"
           git push origin "refs/tags/${tag}"
+
+  dispatch-publish:
+    needs: tag
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      # Tag pushes made with GITHUB_TOKEN do not trigger push workflows.
+      - name: Start Publish Chrome Extension on the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          gh workflow run chrome-web-store.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref "$RELEASE_TAG" \
+            -f submit_for_review=true \
+            -f publish_type=DEFAULT_PUBLISH
