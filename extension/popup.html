@@ -1,26 +1,54 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QueUp</title>
-    <link rel="stylesheet" href="popup.css" />
-  </head>
-  <body>
-    <main class="popup">
-      <div class="popup-brand">
-        <img src="icons/icon-48.png" width="32" height="32" alt="" />
-        <h1>QueUp</h1>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QueUp</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="build/popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" width="34" height="34" alt="">
+    <h1>QueUp</h1>
+    <button id="settings" aria-label="Queue settings" title="Queue settings" aria-expanded="false" aria-controls="preferences">
+      <svg viewBox="0 0 24 24"><path d="m10 2-.7 2.3-1.7.9-2.3-.5-2.1 3.6 1.6 1.8v3.8l-1.6 1.8 2.1 3.6 2.3-.5 1.7.9.7 2.3h4l.7-2.3 1.7-.9 2.3.5 2.1-3.6-1.6-1.8v-3.8l1.6-1.8-2.1-3.6-2.3.5-1.7-.9L14 2Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+    </button>
+    <button id="panel" title="Open Que in side panel" aria-label="Open Que in side panel">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+    </button>
+  </header>
+  <main>
+    <section id="preferences" hidden>
+      <h2>Settings</h2>
+      <label><input id="cleanup" type="checkbox"><span>Remove finished videos<small>Clear a video from Que when playback ends on a standard YouTube watch page.</small></span></label>
+      <label><input id="sync" type="checkbox"><span>Use Chrome Sync<small>Merge your local queue with the synced one. Chrome can sync video IDs, titles, durations and order across profiles using the same account. Last edit wins. Turning this off keeps a local copy and leaves the synced copy in Chrome.</small></span></label>
+      <p>Press <b>Alt + Shift + Q</b> (Option + Shift + Q on Mac) to save the current video. Customize it in Chrome’s extension shortcuts.</p>
+      <a href="https://queup.io/privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>
+      <button class="primary" id="done">Done</button>
+    </section>
+    <section id="queue">
+      <aside id="upgrade" hidden>QueUp now saves locally. Your old Que playlist is still on YouTube. Save videos again to add them here. <a href="https://queup.io/privacy.html#upgrade" target="_blank" rel="noreferrer">Learn more</a> <button id="dismiss">Got it</button></aside>
+      <button id="current" hidden>+ Save current video</button>
+      <div class="summary"><h2>Up next</h2><span id="count"></span></div>
+      <ol id="videos" aria-label="Watch queue"></ol>
+      <div id="empty" hidden>
+        <svg viewBox="0 0 52 52"><rect x="6" y="16" width="40" height="29" rx="5"/><path d="M12 10h28M18 4h16"/><path fill="currentColor" stroke="none" d="m22 23 12 7-12 7z"/></svg>
+        <h2>Your Que is empty</h2>
+        <p>Choose <b>+ Que</b> on a video or right-click a YouTube link and select <b>Save to Que</b>.</p>
       </div>
-      <p class="subhead">Queue YouTube videos in your private <strong>Que</strong> playlist.</p>
-      <p id="connection" class="connection" aria-live="polite">Checking YouTube connection...</p>
-      <button id="connectYoutube">Connect YouTube</button>
-      <button id="disconnectYoutube" class="secondary" hidden>Disconnect</button>
-      <button id="openQueue" class="secondary">Open Que</button>
-      <button id="refreshQueue" class="secondary">Refresh Que Cache</button>
-      <p id="status" aria-live="polite"></p>
-      <p id="lastError" class="detail" aria-live="polite"></p>
-    </main>
-    <script src="popup.js"></script>
-  </body>
+      <button class="primary" id="play" hidden><svg viewBox="0 0 20 20"><path d="M4 2 18 10 4 18Z" fill="currentColor"/></svg><span>Play next</span></button>
+    </section>
+    <div id="feedback" role="status"><span id="message">Loading queue…</span><button id="undo" hidden>Undo</button></div>
+  </main>
+  <template id="row">
+    <li>
+      <button class="drag" draggable="true" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag or use the up and down arrows to reorder">
+        <svg viewBox="0 0 14 24" fill="currentColor" stroke="none"><circle cx="4" cy="5" r="1.6"/><circle cx="10" cy="5" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="4" cy="19" r="1.6"/><circle cx="10" cy="19" r="1.6"/></svg>
+      </button>
+      <button class="video"><span class="art"><span class="time"></span></span><span class="name"></span></button>
+      <button class="remove" title="Remove from Que"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </li>
+  </template>
+</body>
 </html>

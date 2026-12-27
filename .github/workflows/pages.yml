@@ -9,7 +9,11 @@ on:
       - ".github/workflows/pages.yml"
       - "package.json"
       - "package-lock.json"
-      - "scripts/generate-assets.mjs"
+      - "scripts/**"
+      - "src/**"
+      - "extension/**"
+      - "tsconfig.json"
+      - "store-assets/*.html"
       - "site/**"
   workflow_dispatch:
 
@@ -43,6 +47,12 @@ jobs:
 
       - name: Generate bitmap assets
         run: npm run assets
+
+      - name: Render previews with the packaged UI and verify site layouts
+        run: |
+          npx playwright install --with-deps chromium
+          npm run promo
+          npm run test:browser
 
       - name: Prepare site artifact
         run: |

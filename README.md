@@ -1,174 +1,62 @@
-# QueUp
+# QueUp 2.0
 
-QueUp is a Chrome Extension + static website at <https://queup.io> that turns a private YouTube playlist named **Que** into your watch queue.
+**Save the video. Skip the extra tab.** QueUp is a local-first YouTube watch queue for desktop Chrome. Save videos while browsing, reorder them and choose what to play next. No Google authorization, backend, YouTube Data API or playlist edits.
 
-## Project layout
+[Website](https://queup.io/) · [Chrome Web Store](https://chromewebstore.google.com/detail/queup/fldmblmmafcjlpgnoppjdpkfkkeejnkk) · [Privacy](https://queup.io/privacy.html) · [Support](https://github.com/nikolay/queup/issues)
 
-- `assets/bitmaps.json`: generated bitmap manifest for SVG-to-PNG logo outputs.
-- `extension/`: Manifest V3 Chrome extension source.
-- `scripts/generate-assets.mjs`: `@resvg/resvg-js` SVG-to-PNG asset generator.
-- `site/`: Static website for `https://queup.io`.
+![QueUp watch queue with three saved videos](site/assets/share.png)
 
-## What the extension does
+## Using QueUp
 
-- Adds compact **+ Que** / **- Que** actions to:
-  - the current watch page video
-  - recommended and feed video cards
-- Uses a private YouTube playlist named **Que** as storage.
-- Adds a prominent **Open Que** button on YouTube pages.
-- Removes a queued video after it is watched (on `ended` and near-end fallback).
+- Select **+ Que** on a YouTube watch page or recommendation. Select the checkmarked **Que** button to remove it.
+- Right-click a YouTube link and choose **Save to Que**, or press **Alt+Shift+Q** (Option+Shift+Q on Mac) on a video. Customize the shortcut at `chrome://extensions/shortcuts`.
+- Use **Open Que** on YouTube for the side panel, or open the toolbar popup. Drag a row by its handle or focus the handle and press the up/down arrows. Use **Undo** after removing a row.
+- Select a video to play it, or choose **Play next** to advance from a queued video, wrapping to the first item. Playback uses the active YouTube tab if possible. QueUp does not start a new video automatically.
+- In settings, optionally enable **Remove finished videos**. This uses the main player's end event on standard watch pages, not watch history, previews, ads or a percentage threshold.
 
-## Local setup
+## Data and upgrades
 
-1. Create or select a Google Cloud project.
-2. Enable **YouTube Data API v3** (`youtube.googleapis.com`).
-3. Configure Google Auth Platform for the app:
-   - App name: `QueUp`
-   - Homepage: `https://queup.io`
-   - Privacy policy: `https://queup.io/privacy.html`
-   - Terms of service: `https://queup.io/terms.html`
-   - Scope: `https://www.googleapis.com/auth/youtube`
-4. Create an OAuth client:
-   - Application type: **Chrome Extension**
-   - Name: `QueUp Chrome Extension`
-   - Item ID: `fldmblmmafcjlpgnoppjdpkfkkeejnkk`
-5. Put the OAuth client id into `extension/manifest.json`.
-6. While the OAuth app is in **Testing** mode, add each Google account that will use the extension as a test user in Google Auth Platform > Audience.
-7. Open `chrome://extensions`.
-8. Enable **Developer mode**.
-9. Click **Load unpacked** and select the `extension/` folder.
-10. Open YouTube, connect YouTube from the QueUp toolbar popup, and click **+ Que** on a video.
+By default, saved IDs, available titles, durations, order and settings live in this Chrome profile. Opening the queue uses bundled illustrations, not requests to thumbnail servers. The extension only adds controls on `https://www.youtube.com/*`.
 
-## OAuth notes
+**Chrome Sync is optional and off by default.** Enable it separately on each device. Enabling merges the local queue first, deduplicating by ID. Chrome handles replication according to your browser settings. The queue is a single snapshot (up to 8,100 serialized bytes); simultaneous edits on different devices are last-write-wins. Oversized writes are rejected. Disable sync to continue locally. Disabling leaves the synced copy in place; remove entries with sync enabled to remove them there too.
 
-- Scope used: `https://www.googleapis.com/auth/youtube`
-- API used: YouTube Data API v3
-- Required Google Cloud service: **YouTube Data API v3**
-- Google Cloud project: `queup-nikolay-20260426`
-- OAuth client id: `340590105282-87qk9a50ohs9fgdnugs6jfov18g5km7p.apps.googleusercontent.com`
-- OAuth flow: Chrome Extension OAuth through `chrome.identity.getAuthToken`.
-- Chrome Web Store status: Published
-- Google Auth Platform status: Check Google Cloud Auth Platform; if the OAuth app is still in Testing, add each Google account that should connect YouTube as a test user.
-- Chrome Web Store item ID: `fldmblmmafcjlpgnoppjdpkfkkeejnkk`
-- Chrome Web Store uploads cannot include `manifest.key`; the publish workflow strips it from the packaged ZIP.
-- The OAuth client is configured for the Chrome Web Store item ID above, and app ownership is verified in Google Auth Platform.
-- Local unpacked builds with a different generated extension ID need their own Chrome Extension OAuth client or the published item ID key.
-- A previous web-client PKCE experiment failed because Google Web Application clients require a client secret during token exchange. Do not put a web OAuth client secret in the extension.
-- Google Cloud's `gcloud iam oauth-clients` command is not suitable for this extension because it only supports Google Cloud/IAM scopes, not YouTube account scopes.
+**Coming from 1.x?** The extension clears its old playlist cache and session data, not your private YouTube playlist. Your new queue starts empty. Save videos again from the playlist if you want them in QueUp. To revoke an old authorization, visit [Google Account connections](https://myaccount.google.com/connections). QueUp 2 never reads or modifies Watch Later or the old Que playlist.
 
-## Website deployment (`queup.io`)
+## Development
 
-The static site is in `site/` with:
+Use Node.js 24 and Chrome 116 or newer. From the repository root:
 
-- `site/index.html`
-- `site/privacy.html`
-- `site/terms.html`
-- `site/styles.css`
-- `site/CNAME` (`queup.io`)
-
-GitHub Pages is deployed from `site/` through `.github/workflows/pages.yml`.
-The published site is served from the custom domain:
-
-- `https://queup.io/`
-
-The Pages custom domain is configured in GitHub and HTTPS is enforced. Keep `site/CNAME` in the deployed artifact so future site deployments preserve the custom-domain intent.
-
-## Logo and generated assets
-
-The source logo is `site/assets/queup-logo.svg`. PNG derivatives for Chrome extension icons, website favicons, Chrome Web Store assets, the 120x120 Google Auth Platform logo, and the 2048x1152 YouTube channel image are defined in `assets/bitmaps.json`.
-
-Regenerate the PNG assets locally with:
-
-```bash
+```sh
 npm ci
-npm run assets
+npm run build
 ```
 
-Verify committed PNGs are up to date with:
+At `chrome://extensions`, turn on Developer mode and choose **Load unpacked** with the `extension/` directory. After editing TypeScript, rebuild, reload the extension and refresh open YouTube tabs. No developer credentials are needed.
 
-```bash
-npm run assets:check
+- `src/queue.ts`: queue operations and URL validation. `src/background.ts`: service worker, serialized storage changes, badge, shortcuts and context menu.
+- `src/content.ts`: YouTube controls and optional playback cleanup. `src/popup.ts`: shared popup and side panel.
+- `extension/`: manifest, UI, icons and ignored `build/` output. Only this directory is packaged.
+- `site/`: static GitHub Pages site for queup.io. Preview with a static server rooted there. The public links use the canonical domain.
+
+## Checks and assets
+
+```sh
+npm run check
+npx playwright install chromium
+npm run test:browser
+npm run promo
 ```
 
-GitHub Actions installs the locked Node dependencies and regenerates assets before GitHub Pages deployment and Chrome Web Store packaging. The `Verify Generated Assets` workflow also checks that committed PNGs match the SVG source and JSON manifest.
+The checks verify generated bitmaps, TypeScript, manifest permissions, version alignment and queue operations. Browser tests load the unpacked extension into an isolated Chromium profile with synthetic YouTube pages and media. They do not connect to a personal account or test cross-device replication. Set `QUEUP_SHOTS` to a directory to capture previews. Before releasing, smoke-test the actual YouTube layouts, shortcuts, context menu and side panel in Chrome.
 
-The YouTube channel image uses the bundled Figtree TTF in `assets/fonts/Figtree-wght.ttf` so SVG text rasterizes consistently in local runs and CI. Its Open Font License text is stored in `assets/fonts/Figtree-OFL.txt`.
+Run `npm run assets` after editing the logo, channel banner or `assets/bitmaps.json`. The generator uses @resvg/resvg-js and bundled Figtree. The build copies Bricolage Grotesque and its license from Fontsource. `npm run promo` captures the actual popup with sample videos, then renders the site preview, social card and Chrome Web Store graphics. Commit updated static assets. CI runs the checks and uploads generated artwork for inspection.
 
-## Sponsorship
+## Publishing
 
-GitHub Sponsors and related funding links are configured in `.github/FUNDING.yml`.
+GitHub Pages deploys `site/` via the Pages workflow. Update the Chrome Web Store dashboard separately using [listing copy, permissions and media](store-assets/listing.md). Review both the listing and privacy disclosures before submitting 2.0. Package uploads do not update those fields.
 
-## Chrome Web Store deployment
+The **Publish Chrome Extension** workflow runs on pushed `extension-v<version>` tags or manual dispatch. Match the version in the extension manifest, package and lockfile. The **Tag Extension Release** workflow creates a tag; verify a publish run exists and use manual dispatch on the tag if needed. Do not upload the same version twice. Tag releases request automatic publication after review. Manual runs also support upload-only and staged publishing; **Release Approved Chrome Extension** releases an approved staged version.
 
-Chrome Web Store updates are handled by `.github/workflows/chrome-web-store.yml`.
+Publishing uses repository secrets `CWS_EXTENSION_ID`, `CWS_PUBLISHER_ID` and `CWS_SERVICE_ACCOUNT_JSON` for the Chrome Web Store API, not for the extension. Keep the existing publisher service account and its token creation access. The workflow requires `CWS_CRX_PRIVATE_KEY` and refuses unsigned uploads. It produces a `queup-upload-public-key` artifact containing only the matching RSA public key for **Package > Verified CRX uploads**. Store enforcement is a separate dashboard setting. Keep the private key backed up securely outside the repository. Never put publisher credentials in the extension.
 
-The first Chrome Web Store item has been created manually in the Developer Dashboard. The workflow uploads and submits new extension versions through the Chrome Web Store API.
-
-The publish workflow runs when a tag matching `extension-v*` is pushed. The tag must match the extension manifest version.
-
-To cut a release, run the `Tag Extension Release` workflow from GitHub Actions and check `confirm_publish`. It reads the version from `extension/manifest.json`, creates `extension-v<version>`, and pushes the tag. That tag then triggers the Chrome Web Store publish workflow.
-
-The equivalent local commands are:
-
-```bash
-version="$(node -p "require('./extension/manifest.json').version")"
-git tag "extension-v${version}"
-git push origin "extension-v${version}"
-```
-
-The publish workflow can also be run manually from GitHub Actions without creating a tag.
-
-Required repository secrets:
-
-- `CWS_EXTENSION_ID`: Chrome Web Store item ID, currently `fldmblmmafcjlpgnoppjdpkfkkeejnkk`.
-- `CWS_PUBLISHER_ID`: Chrome Web Store publisher ID from the Developer Dashboard account page.
-- `CWS_SERVICE_ACCOUNT_JSON`: JSON key for the Google Cloud service account granted Chrome Web Store API access in the Developer Dashboard.
-- `CWS_CRX_PRIVATE_KEY`: RSA private key used to sign CRX uploads after Verified CRX uploads are enabled.
-
-Required Google Cloud APIs:
-
-- Chrome Web Store API: `chromewebstore.googleapis.com`
-- IAM Service Account Credentials API: `iamcredentials.googleapis.com`
-
-Required service account IAM binding:
-
-- `chrome-web-store-publisher@queup-nikolay-20260426.iam.gserviceaccount.com` needs `roles/iam.serviceAccountTokenCreator` on itself so GitHub Actions can mint a Chrome Web Store API access token from `CWS_SERVICE_ACCOUNT_JSON`.
-
-The workflow uses Chrome Web Store API v2 to:
-
-1. Validate the extension files.
-2. Package the contents of `extension/`, with `manifest.key` removed for Chrome Web Store compatibility.
-3. Upload the ZIP package, or a signed CRX package when `CWS_CRX_PRIVATE_KEY` is configured, to the existing Chrome Web Store item.
-4. Fetch upload status.
-5. Submit the item for review.
-
-By default, tag-triggered submissions use `DEFAULT_PUBLISH`, so approved updates publish automatically after Chrome Web Store review. Manual workflow runs can still choose `STAGED_PUBLISH` when you want an approved update to wait for manual release.
-
-If an update was submitted with `STAGED_PUBLISH` and has already passed review, run the `Release Approved Chrome Extension` workflow to publish the approved staged item without uploading a new package.
-
-### Chrome Web Store listing
-
-The Chrome Web Store API v2 used by this repository handles package upload, publish, status, and staged rollout actions. Listing metadata and media are still maintained in the Developer Dashboard.
-
-Use `store-assets/listing.md` as the source of truth when editing the listing. The homepage URL should be `https://queup.io/`, not the GitHub Pages hostname. The current store icon source is `store-assets/queup-store-icon-128.png`, the current small promo tile source is `store-assets/queup-small-promo-tile-440x280.png`, and the current screenshot source is `store-assets/queup-screenshot-1280x800.png`.
-
-### Verified CRX uploads
-
-Chrome Web Store Verified CRX uploads require every future package upload to be a signed `.crx` file. Generate a signing key pair with:
-
-```bash
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out privatekey.pem
-openssl rsa -in privatekey.pem -pubout -out publickey.pem
-```
-
-Opt in from the Chrome Web Store Developer Dashboard package tab using the public key. Store the private key as the `CWS_CRX_PRIVATE_KEY` repository secret. Once that secret exists, `.github/workflows/chrome-web-store.yml` signs the stripped extension package with Chrome and uploads the resulting `.crx` with the required Chrome Web Store API headers.
-
-Keep the private key somewhere secure outside the repository. If it is lost, Chrome Web Store support must help replace it before future uploads can continue.
-
-## Troubleshooting OAuth
-
-QueUp uses Chrome's `identity` API and a Chrome Extension OAuth client to authenticate with the Google account signed into the Chrome profile. Being signed into youtube.com alone may not be enough. QueUp keeps a short-lived access token in Chrome session storage for immediate use and falls back to Chrome's cached identity token for later requests.
-
-### `Channel not found`
-
-If the YouTube API returns `Channel not found`, the selected Google account does not have an active YouTube channel that can own playlists yet. Open YouTube with that account, finish creating or activating a channel if prompted, then reconnect QueUp. For Google Workspace accounts, the organization admin may need to allow YouTube channel creation before QueUp can create the private **Que** playlist.
+Sponsorship links are configured in [FUNDING.yml](.github/FUNDING.yml).

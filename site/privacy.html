@@ -1,72 +1,35 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QueUp Privacy Policy</title>
-    <link rel="canonical" href="https://queup.io/privacy.html" />
-    <meta property="og:title" content="QueUp Privacy Policy" />
-    <meta property="og:url" content="https://queup.io/privacy.html" />
-    <meta property="og:image" content="https://queup.io/assets/icon-512.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/icon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body class="policy-page">
-    <header class="topbar">
-      <a class="brand" href="https://queup.io/">
-        <img class="brand-mark" src="assets/queup-logo.svg" width="36" height="36" alt="" />
-        <span>QueUp</span>
-      </a>
-      <nav>
-        <a href="https://queup.io/">Home</a>
-        <a href="https://queup.io/privacy.html" aria-current="page">Privacy</a>
-        <a href="https://queup.io/terms.html">Terms</a>
-      </nav>
-    </header>
-
-    <main class="policy">
-      <h1>Privacy Policy</h1>
-      <p><strong>Last updated:</strong> April 29, 2026</p>
-
-      <h2>Overview</h2>
-      <p>
-        QueUp is a Chrome extension that manages a personal YouTube watch queue by creating and maintaining a private playlist named <strong>Que</strong> in your YouTube account.
-      </p>
-
-      <h2>Data We Access</h2>
-      <p>
-        QueUp requests YouTube account access through Google OAuth to read and modify your own playlists and playlist items. This is used only to:
-      </p>
-      <ul>
-        <li>Find or create a private playlist named <strong>Que</strong>.</li>
-        <li>Add videos to that playlist.</li>
-        <li>Remove videos from that playlist when you remove them or complete watching.</li>
-      </ul>
-
-      <h2>Local Storage</h2>
-      <p>
-        The extension stores lightweight local cache data in Chrome extension storage (playlist id and queue lookup map) to improve speed. This data stays on your device.
-      </p>
-      <p>
-        If Chrome's built-in Google consent prompt is unavailable, QueUp may keep a temporary Google OAuth access token in Chrome session storage so the current browser session can finish YouTube API requests. This token is not written to persistent local storage and expires automatically.
-      </p>
-
-      <h2>Data Sharing</h2>
-      <p>
-        QueUp does not sell personal data and does not transmit your data to any third-party servers controlled by QueUp.
-      </p>
-
-      <h2>Contact</h2>
-      <p>For support or questions, contact support@queup.io.</p>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | QueUp</title>
+  <link rel="canonical" href="https://queup.io/privacy.html">
+  <link rel="icon" href="assets/queup-logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://queup.io/"><img src="assets/queup-logo.svg" width="44" height="44" alt="">QueUp</a>
+    <nav aria-label="Main"><a href="https://queup.io/">Home</a><a href="https://queup.io/terms.html">Terms</a></nav>
+  </header>
+  <main class="policy">
+    <h1>Privacy policy</h1>
+    <p>For QueUp 2.0. Your queue stays in your Chrome profile by default. QueUp does not ask for Google authorization, operate a queue server, run analytics or sell your data.</p>
+    <h2>What the extension reads</h2>
+    <p>On www.youtube.com, QueUp reads video links, titles, durations and the current video ID to display queue controls. The toolbar, keyboard shortcut and context menu use the selected tab or link to save a video. Only saved video IDs, available titles and durations, their order and your preferences are stored. The extension uses local illustrations, not remote thumbnail requests.</p>
+    <p>When you enable automatic removal, QueUp checks playback completion on regular watch pages. It does not keep a viewing history. Opening a video takes you to YouTube, where <a href="https://policies.google.com/privacy">Google’s privacy policy</a> applies.</p>
+    <h2>Optional Chrome Sync</h2>
+    <p>If you turn this on, Chrome stores the queue in its sync storage and may send it to Google and your other signed-in browsers according to your Chrome settings. Enabling sync merges your local queue with existing synced items. The most recent write wins when devices edit simultaneously. Preferences remain local.</p>
+    <h2>Deleting data</h2>
+    <p>Remove videos with the × button. To also remove videos from Chrome Sync, remove them while sync is enabled. Disabling sync keeps a local copy and does not erase the synced copy. Uninstalling removes the extension’s local storage. Neither action changes a YouTube playlist.</p>
+    <h2 id="upgrade">Upgrading from QueUp 1.x</h2>
+    <p>Earlier versions used Google authorization to manage a YouTube playlist named Que. Version 2 removes the old local playlist cache, channel details and temporary extension session data. It does not read, import, modify or delete that playlist. Your old videos are still on YouTube. Save any you want in the new queue.</p>
+    <p>Removing the old code does not revoke a past grant. You can remove QueUp’s access in your <a href="https://myaccount.google.com/connections">Google Account connections</a>.</p>
+    <h2>Website and contact</h2>
+    <p>This site uses locally hosted fonts and images, without analytics. GitHub Pages hosts the site and may process request information such as your IP address. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+    <p>Questions? Email <a href="mailto:support@queup.io">support@queup.io</a>.</p>
+  </main>
+</body>
 </html>

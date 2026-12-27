@@ -1,15 +1,23 @@
 {
   "name": "queup",
-  "version": "1.0.14",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "assets": "node scripts/generate-assets.mjs",
     "assets:check": "node scripts/generate-assets.mjs --check",
+    "build": "tsc && node scripts/build.mjs",
+    "promo": "npm run build && node scripts/promo.mjs",
     "check": "npm run assets:check && npm run check:extension",
-    "check:extension": "python3 -m json.tool extension/manifest.json >/dev/null && node --check scripts/generate-assets.mjs && node --check extension/background.js && node --check extension/content.js && node --check extension/connect.js && node --check extension/popup.js"
+    "check:extension": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2"
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/chrome": "^0.1.38",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "typescript": "^5.9.3"
   }
 }
