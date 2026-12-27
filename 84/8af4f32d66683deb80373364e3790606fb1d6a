@@ -1,0 +1,21 @@
+README.md
+  s_fff34e8c5a01c6::t_d963941af34010 58-60
+.github/workflows/tag-extension-release.yml
+  s_fff34e8c5a01c6::t_d963941af34010 19-22,67-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "848af4f32d66683deb80373364e3790606fb1d6a",
+  "prompts": {},
+  "sessions": {
+    "s_fff34e8c5a01c6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ce0d7-dcb5-7452-9afe-816ee2420c80",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Nikolay Kolev <nikolay@users.noreply.github.com>"
+    }
+  }
+}
